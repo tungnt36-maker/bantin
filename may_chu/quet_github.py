@@ -2,7 +2,7 @@
 """Chay tren may chu GitHub Actions (1 gio/lan): bat server Python, mo ban tin bang Chrome an,
 cho quet xong, xuat ban tinh -> site/index.html de GitHub Pages dang len.
 Khong can may tinh o nha. Du lieu tu luu lich su (gia trong nuoc...) giu trong thu muc state/ (cache)."""
-import json, os, socket, subprocess, sys, time
+import json, os, shutil, socket, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -69,6 +69,20 @@ def main():
             print("!! Lan nay khong lay duoc so moi -> giu nguyen trang dang co, lan sau quet lai"); return 0
         if not html or len(html) < 20000:
             print("!! Trang xuat ra qua ngan -> khong dang"); return 4
+        # icon de "Them vao man hinh chinh" tren dien thoai (4 file icon o goc kho -> site/)
+        icons = ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]
+        if all(os.path.exists(os.path.join(ROOT, n)) for n in icons):
+            for n in icons:
+                shutil.copyfile(os.path.join(ROOT, n), os.path.join(SITE, n))
+            if 'rel="manifest"' not in html:
+                tags = ('<link rel="manifest" href="manifest.webmanifest">'
+                        '<link rel="icon" type="image/png" href="icon-192.png">'
+                        '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
+                        '<meta name="theme-color" content="#0e7490">'
+                        '<meta name="mobile-web-app-capable" content="yes">'
+                        '<meta name="apple-mobile-web-app-capable" content="yes">'
+                        '<meta name="apple-mobile-web-app-title" content="Tin nhanh CK">')
+                html = html.replace("</title>", "</title>" + tags, 1)
         with open(os.path.join(SITE, "index.html"), "w", encoding="utf-8") as f:
             f.write(html)
         open(os.path.join(SITE, ".nojekyll"), "w").close()
