@@ -1602,8 +1602,8 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
   try { DATA.tin = khuTrung(DATA.tin); DATA.docnhieu = khuTrung(DATA.docnhieu); khuTrungObj(DATA.vimo_tin); khuTrungObj(DATA.dct); if (DATA.tindn) DATA.tindn.items = khuTrung(DATA.tindn.items); } catch (e) {}   // số liệu đã lưu từ lần trước cũng gộp luôn
   function strip(h){ var d = new DOMParser().parseFromString('<p>' + (h || '') + '</p>', 'text/html'); return deEnt((d.body.textContent || '').replace(/\s+/g, ' ').trim()).replace(/\s+/g, ' ').trim(); }
   function pdate(s){ var d = new Date(s); if (isNaN(d)) return null; if (d.getFullYear() < 2000) d.setFullYear(d.getFullYear() + 100); return d; }
-  // TIN CHỈ LẤY CỦA HÔM QUA VÀ HÔM NAY (theo giờ Việt Nam): mốc = 0h00 hôm qua. Tin cũ hơn bỏ hết.
-  function homQua0(){ var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 1); return d.getTime(); }
+  // TIN CHỈ LẤY TRONG 48 GIỜ GẦN NHẤT (tính từ lúc quét). Tin cũ hơn bỏ hết. (tên hàm giữ như cũ để khỏi sửa nhiều chỗ)
+  function homQua0(){ return Date.now() - 48 * 3600e3; }
   function tuHomQua(d){ return !!d && +d >= homQua0(); }
   function ngayVN(s){ var p = String(s || '').split('/'); if (p.length < 2) return null; var d = new Date(p[2] ? +p[2] : new Date().getFullYear(), +p[1] - 1, +p[0]); return isNaN(d) ? null : d; }   // "dd/mm[/yyyy]" → Date
   /* ================= Tin tức: 16 báo ================= */
@@ -1798,6 +1798,19 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
     [].slice.call(main.querySelectorAll('header,nav,footer')).forEach(function(e){ e.remove(); });
     return artLinks(main, s, base).slice(0, 40);
   }
+  // Ngày đăng bài từ HTML trang bài: article:published_time, datePublished (JSON-LD), <time datetime>
+  function ngayDangBai(h){
+    h = String(h || '').slice(0, 400000);
+    var pats = [/(?:published_time|datePublished|date_published|pubdate|publishdate|publish_date|article:published|dc\.date)["'\s]*(?:content|:|=)?\s*=?\s*["']\s*(20\d{2}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?)/i,
+      /content=["'](20\d{2}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?)["'][^>]{0,80}(?:published_time|datePublished|pubdate)/i,
+      /<time[^>]+datetime=["'](20\d{2}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)/i];
+    for (var i = 0; i < pats.length; i++) {
+      var m = h.match(pats[i]); if (!m) continue;
+      var t = m[1].replace(' ', 'T'), d = new Date(/T/.test(t) ? t : t + 'T00:00:00');
+      if (!isNaN(d) && d.getTime() <= Date.now() + 3600e3) return d;
+    }
+    return null;
+  }
   function docNhieu(allItems){
     var byUrl = {}, byTitle = {}, norm = function(t){ return String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); };
     allItems.forEach(function(x){ if (x.home || !x.dt) return; byUrl[x.url.replace(/[?#].*$/, '')] = x.dt; byTitle[norm(x.tieude)] = x.dt; });
@@ -1807,7 +1820,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
         if (m) { var y = +m[1] < 100 ? 2000 + +m[1] : +m[1], dd = new Date(y, +m[2] - 1, +m[3]); if (!isNaN(dd) && dd <= new Date()) d = dd; } }
       return d || null;
     };
-    var cutoff = homQua0();   // chỉ bài hôm qua và hôm nay (bài không rõ ngày đăng trong khung "Đọc nhiều" vẫn giữ)
+    var cutoff = homQua0();   // chỉ bài trong 48 giờ (bài không rõ ngày đăng thì mở bài xem ngày, không rõ nữa thì bỏ)
     return Promise.all(SOURCES.map(function(s){
       return settle(homePage(s).then(function(h){ return docNhieuFrom(h, s); })).then(function(r){
         var econ = function(L){ return (L || []).map(function(it, i){ return {tieude: it.tieude, url: it.url, hang: i + 1}; })
@@ -1823,9 +1836,15 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
           err: r.ok ? 'không có bài chứng khoán/kinh tế' : (r.e && r.e.message)};
       });
     })).then(function(res){
+      // bài trong khung "Đọc nhiều"/tiêu điểm chưa rõ ngày: mở bài đọc ngày đăng (meta/JSON-LD); vẫn không rõ thì bỏ
+      var can = [];
+      res.forEach(function(r){ r.items.forEach(function(it){ if (!dateOf(it)) can.push(it); }); });
+      return Promise.all(can.map(function(it){ return settle(lim(function(){ return getVia(it.url, asText); })).then(function(x){ if (x.ok) { var d = ngayDangBai(x.v); if (d) it.dt = d; } }); }))
+        .then(function(){ return res; });
+    }).then(function(res){
       var out = [], id = 1, stat = {};
       res.forEach(function(r){
-        var items = r.items.map(function(it){ return {it: it, d: dateOf(it)}; }).filter(function(z){ return !z.d || z.d >= cutoff; });   // bỏ bài đăng trước hôm qua
+        var items = r.items.map(function(it){ return {it: it, d: dateOf(it) || it.dt || null}; }).filter(function(z){ return z.d && +z.d >= cutoff; });   // chỉ giữ bài rõ ngày, trong 48 giờ
         if (r.kieu !== 'docnhieu') items.forEach(function(z, i){ z.it.hang = i + 1; });
         stat[r.s.n] = {kieu: items.length ? r.kieu : null, n: items.length, err: r.err};
         items.forEach(function(z, i){ out.push({id: id++, nguon: r.s.n, hang: z.it.hang || i + 1, tieude: z.it.tieude, ngay: z.d ? dmy(z.d) : '', url: z.it.url, kieu: r.kieu}); });
@@ -2514,7 +2533,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
     var P7 = part('Tin đọc nhiều', P5.catch(function(){}).then(function(){ return docNhieu(allRaw.length ? allRaw : allItems); }).then(function(r){
       var oldMeta = DATA.docnhieu_meta, fresh = oldMeta && oldMeta.at && Date.now() - oldMeta.at < 48 * 3600e3, kept = [];
       SOURCES.forEach(function(s){ if (!r.stat[s.n].n && fresh) {   // báo lỗi lần này: giữ danh sách cũ (trong 48 giờ)
-        var old = (DATA.docnhieu || []).filter(function(x){ var d0 = ngayVN(x.ngay); return x.nguon === s.n && (!d0 || d0 >= homQua0()); });
+        var old = (DATA.docnhieu || []).filter(function(x){ var d0 = ngayVN(x.ngay); return x.nguon === s.n && d0 && +d0 >= homQua0(); });
         if (old.length) { kept = kept.concat(old); r.stat[s.n] = {kieu: 'cu', n: old.length, err: r.stat[s.n].err}; } } });
       var rows = [];
       SOURCES.forEach(function(s){ rows = rows.concat(r.rows.filter(function(x){ return x.nguon === s.n; }), kept.filter(function(x){ return x.nguon === s.n; })); });
