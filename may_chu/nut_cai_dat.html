@@ -1,0 +1,62 @@
+<!-- Nut "Cai len man hinh": quet_github.py chen doan nay vao cuoi trang da xuat -->
+<style>
+#bt-cai{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;display:none;align-items:center;gap:8px;
+  padding:7px 8px 7px 7px;border-radius:999px;background:#0e7490;color:#fff;box-shadow:0 6px 20px rgba(10,37,64,.35);
+  font:600 14px/1 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#bt-cai.hien{display:flex;animation:bt-len .35s ease-out}
+#bt-cai img{width:30px;height:30px;border-radius:8px;display:block}
+#bt-cai .x{margin-left:2px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.18);font-size:15px;line-height:1}
+#bt-hd{position:fixed;inset:0;z-index:10000;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+#bt-hd.hien{display:flex}
+#bt-hd .k{width:min(440px,100%);margin:10px;padding:20px 20px calc(18px + env(safe-area-inset-bottom));border-radius:18px;
+  background:var(--color-panel,#fff);color:var(--color-fg,#1f1e1b);box-shadow:0 10px 40px rgba(0,0,0,.3);
+  font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#bt-hd .dau{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#bt-hd .dau img{width:52px;height:52px;border-radius:12px}
+#bt-hd b{font-size:16px}
+#bt-hd ol{margin:6px 0 14px;padding-left:22px}
+#bt-hd li{margin:4px 0}
+#bt-hd button{width:100%;padding:11px;border:0;border-radius:12px;background:#0e7490;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
+@keyframes bt-len{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@media print{#bt-cai,#bt-hd{display:none!important}}
+</style>
+<div id="bt-cai" role="button" aria-label="Cài bản tin lên màn hình"><img src="icon-192.png?v=2" alt=""><span>Cài lên màn hình</span><span class="x" title="Ẩn" aria-label="Ẩn">×</span></div>
+<div id="bt-hd"><div class="k">
+  <div class="dau"><img src="icon-192.png?v=2" alt=""><div><b>Đưa bản tin lên màn hình</b><br><span style="opacity:.7">Mở nhanh như một ứng dụng</span></div></div>
+  <ol id="bt-hd-b"></ol>
+  <button type="button">Đã hiểu</button>
+</div></div>
+<script>
+(function () {
+  var nut = document.getElementById('bt-cai'), hd = document.getElementById('bt-hd'), b = document.getElementById('bt-hd-b');
+  var KHOA = 'bt-cai-an', hoan = null;
+  function daCai() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function daAn() { try { return Date.now() - (+localStorage.getItem(KHOA) || 0) < 14 * 864e5; } catch (e) { return false; } }
+  function hien() { if (!daCai() && !daAn()) nut.classList.add('hien'); }
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var dd = ios || /Android|Mobi/i.test(ua);
+  function huongDan() {
+    var buoc = ios
+      ? ['Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên đi lên) ở thanh dưới của Safari.',
+         'Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).',
+         'Bấm <b>Thêm</b> — icon bản tin sẽ hiện trên màn hình.']
+      : ['Bấm nút menu <b>⋮</b> ở góc trên của trình duyệt.',
+         'Chọn <b>Thêm vào màn hình chính</b> hoặc <b>Cài đặt ứng dụng</b>.',
+         'Bấm <b>Thêm / Cài đặt</b> — icon bản tin sẽ hiện trên màn hình.'];
+    b.innerHTML = '<li>' + buoc.join('</li><li>') + '</li>';
+    hd.classList.add('hien');
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); hoan = e; hien(); });
+  window.addEventListener('appinstalled', function () { nut.classList.remove('hien'); });
+  nut.addEventListener('click', function (e) {
+    if (e.target.classList.contains('x')) { try { localStorage.setItem(KHOA, Date.now()); } catch (er) {} nut.classList.remove('hien'); return; }
+    if (hoan) { hoan.prompt(); hoan.userChoice.then(function (r) { if (r.outcome === 'accepted') nut.classList.remove('hien'); }); hoan = null; }
+    else huongDan();
+  });
+  hd.addEventListener('click', function (e) { if (e.target === hd || e.target.tagName === 'BUTTON') hd.classList.remove('hien'); });
+  // iPhone/iPad khong co hop thoai cai dat tu dong -> hien nut ngay; may khac doi trinh duyet bao co the cai
+  setTimeout(function () { if (ios || (dd && !hoan)) hien(); }, ios ? 1500 : 4000);
+})();
+</script>
