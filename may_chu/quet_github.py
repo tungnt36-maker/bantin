@@ -70,19 +70,26 @@ def main():
         if not html or len(html) < 20000:
             print("!! Trang xuat ra qua ngan -> khong dang"); return 4
         # icon de "Them vao man hinh chinh" tren dien thoai (4 file icon o goc kho -> site/)
-        icons = ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]
+        icons = ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png",
+                 "apple-touch-icon.png", "favicon-64.png"]
         if all(os.path.exists(os.path.join(ROOT, n)) for n in icons):
             for n in icons:
                 shutil.copyfile(os.path.join(ROOT, n), os.path.join(SITE, n))
             if 'rel="manifest"' not in html:
-                tags = ('<link rel="manifest" href="manifest.webmanifest">'
-                        '<link rel="icon" type="image/png" href="icon-192.png">'
-                        '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
+                # ?v=2: bat trinh duyet tai icon moi thay vi dung icon cu da luu
+                tags = ('<link rel="manifest" href="manifest.webmanifest?v=2">'
+                        '<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png?v=2">'
+                        '<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">'
+                        '<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">'
                         '<meta name="theme-color" content="#0e7490">'
                         '<meta name="mobile-web-app-capable" content="yes">'
                         '<meta name="apple-mobile-web-app-capable" content="yes">'
                         '<meta name="apple-mobile-web-app-title" content="Tin nhanh CK">')
                 html = html.replace("</title>", "</title>" + tags, 1)
+            # nut "Cai len man hinh" (Android: hop thoai cai dat; iPhone: huong dan Them vao MH chinh)
+            nut = os.path.join(HERE, "nut_cai_dat.html")
+            if os.path.exists(nut) and 'id="bt-cai"' not in html and "</body>" in html:
+                html = html.replace("</body>", open(nut, encoding="utf-8").read() + "</body>", 1)
         with open(os.path.join(SITE, "index.html"), "w", encoding="utf-8") as f:
             f.write(html)
         open(os.path.join(SITE, ".nojekyll"), "w").close()
