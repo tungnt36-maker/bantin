@@ -30,7 +30,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       BT_EVENT: ${{ github.event_name }}          # workflow_dispatch = bam tay "Run workflow" -> quet lai ca nhan dinh VCBS
       VCBS_EMAIL: ${{ secrets.VCBS_EMAIL }}       # khong can nua (PDF VCBS tai tu do), de trong cung duoc
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # khoa Gemini cham tin dang doc / dang viet (nhieu khoa cach nhau dau phay); trong = dung khoa co san cua tool
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # khoa Gemini cham diem tin dang doc / dang viet (nhieu khoa cach nhau dau phay); trong = chi xep lua bang diem tu tinh
     steps:
       - name: Lay code va trang dang co
         run: |
