@@ -69,6 +69,12 @@ def main():
             print("!! Lan nay khong lay duoc so moi -> giu nguyen trang dang co, lan sau quet lai"); return 0
         if not html or len(html) < 20000:
             print("!! Trang xuat ra qua ngan -> khong dang"); return 4
+        # ⭐ Gemini cham tin dang doc / dang viet -> them muc + nut o dau trang (loi thi giu nguyen trang)
+        try:
+            import cham_tin_web
+            html = cham_tin_web.gan_vao_trang(html, ls, STATE)
+        except Exception as e:
+            print("!! Cham tin loi (bo qua):", e)
         # icon de "Them vao man hinh chinh" tren dien thoai (4 file icon o goc kho -> site/)
         icons = ["manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]
         if all(os.path.exists(os.path.join(ROOT, n)) for n in icons):
