@@ -98,6 +98,11 @@ def diem_nong(tin, data):
 def cac_khoa():
     ks = re.split(r'[\s,;|]+', os.environ.get('GEMINI_API_KEY', '') or '')
     ks = [k for k in ks if len(k) > 20]
+    try:   # them khoa trong may_chu/khoa_gemini.txt (moi dong 1 khoa)
+        for d in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'khoa_gemini.txt'), encoding='utf-8'):
+            d = d.strip()
+            if len(d) > 20 and not d.startswith('#') and d not in ks: ks.append(d)
+    except Exception: pass
     return ks
 
 
@@ -120,7 +125,7 @@ def _nghi(m):
     return {'thinkingBudget': 512} if re.search(r'gemini-2\.', m) else {'thinkingLevel': 'low'}
 
 
-_HET = set(); _MODEL = {}
+_HET = set(); _MODEL = {}; _LOI_THO = []
 def goi_gemini(prompt, khoa, han):
     loi = []
     for key in [k for k in khoa if k not in _HET]:
@@ -138,6 +143,7 @@ def goi_gemini(prompt, khoa, han):
                 if r.status_code == 400 and 'schema' in r.text.lower() and 'responseSchema' in gc: gc.pop('responseSchema'); continue
                 break
             if r is None: continue
+            if r.status_code != 200: _LOI_THO.append(f'{time.strftime("%H:%M %d/%m")} khóa …{key[-4:]} {m} HTTP {r.status_code}: {r.text[:300]}')
             if r.status_code in (400, 401, 403) and re.search(r'API_KEY_INVALID|API key not valid|PERMISSION_DENIED|expired', r.text):
                 _HET.add(key); loi.append('khóa sai / bị khóa'); break
             if r.status_code == 429:
@@ -259,6 +265,9 @@ def gan_vao_trang(page, ls, state_dir):
         tin.sort(key=lambda x: -diem.get(x['url'], 0))          # tin nong gui Gemini truoc
         cham_gemini(tin, cache, boi_canh(data))
         json.dump(cache, open(f, 'w', encoding='utf-8'), ensure_ascii=False)
+        try:   # loi Gemini gan nhat -> _state/gemini_loi.txt tren trang (de biet khoa con dung duoc khong)
+            open(os.path.join(state_dir, 'gemini_loi.txt'), 'w', encoding='utf-8').write('\n'.join(_LOI_THO[-8:]) or (time.strftime('%H:%M %d/%m') + ' Gemini chạy tốt'))
+        except Exception: pass
         try: os.remove(os.path.join(state_dir, 'cham_ai.json'))  # file cua ban thu sang 18/12, khong dung nua
         except Exception: pass
         muc = tao_muc(tin, diem, cache, hot)
