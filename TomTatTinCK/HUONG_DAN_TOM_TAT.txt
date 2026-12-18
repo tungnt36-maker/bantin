@@ -1,0 +1,96 @@
+﻿TÓM TẮT TIN CK – TRẠM BIÊN TẬP TIN CHỨNG KHOÁN (bản độc lập – bản 5.0: thêm ⭐ Chấm tin đáng đọc / đáng viết bằng Gemini)
+=================================================================
+Chạy RIÊNG, không cần "Đăng bài cá nhân".
+
+CÀI ĐẶT (1 lần)
+  1. Giải nén ra đâu cũng được (vd Desktop).
+  2. Bấm đúp cai_dat_tom_tat.bat. File này tự làm hết:
+       - chép tool vào C:\Users\<tên máy>\TomTatTinCK (sau đó xóa thư mục giải nén được)
+       - cài thư viện Python (lần đầu 1–3 phút)
+       - tạo icon "Tóm Tắt Tin CK" ngoài Desktop + menu Start
+     Máy chưa có Python: tải ở python.org, khi cài TICK "Add python.exe to PATH", rồi chạy lại file .bat.
+  3. Lần sau: bấm đúp icon "Tóm Tắt Tin CK".
+
+KHÓA GEMINI: có sẵn trong tool (miễn phí). Muốn thêm khóa: ⚙ Cài đặt → "Khóa của mình"
+  (tạo ở aistudio.google.com/apikey, nhiều khóa cách nhau dấu phẩy – khóa hết lượt tự đổi khóa khác).
+
+📰 CHỌN TIN   danh sách tin từ bản tin GitHub. Lọc nhóm / tìm mã / chỉ hôm nay / ẩn tin đã dùng. Bấm ô ☐ để chọn.
+              ＋ Thêm link / file… : link báo, PDF, Google News hoặc file Word / PDF trên máy.
+   Cách làm : Gộp thành 1 bản tin tổng hợp  |  Mỗi tin 1 bài riêng (kèm ảnh)
+   Mức      : 📝 Ngắn gọn · ⚡ Phân tích nhanh · 🔬 Phân tích chuyên sâu (+ tra cứu Google thêm)
+   Viết cho : 📘 Facebook cá nhân · 👥 Nhóm Facebook · 💬 Zalo cá nhân · 🤝 Nhóm Zalo khách hàng
+   Giọng, độ dài, vẽ ảnh 4:5 + màu, ý riêng của mình → ✨ Phân tích & viết bài
+
+   🔥 Mã hot : bấm 1 mã = lọc ĐÚNG mã đó. Mã chưa có tin → tool tự lấy bài trên mạng (Google News 3 ngày).
+              🔎 Lấy bài trên mạng = lấy link bài cho mã đang lọc (hoặc cả thanh mã hot), thêm vào danh sách chữ xanh.
+              ⓘ = xem cách chấm điểm mã hot và cột "Đáng viết".
+   Mẹo     : giữ chuột KÉO dọc cột ✓ để tích nhiều tin một lần (cả tab Báo cáo CTCK, Link & File).
+
+⭐ CHẤM TIN   (tab mới, cạnh 📰 Chọn tin) Gemini đóng vai tổng biên tập, chấm từng tin 2 điểm 0–10:
+              📖 ĐÁNG ĐỌC = giá trị thông tin cho nhà đầu tư · ✍ ĐÁNG VIẾT = đáng làm bài cho trang hôm nay
+              (trừ điểm tin trang đã viết, tin trùng sự kiện, tin PR / câu view). Kèm: tác động, mã, lý do,
+              GÓC VIẾT gợi ý, tiêu đề gợi ý, mức bài nên viết. Dòng trên cùng = chủ đề nóng hôm nay.
+   Chấm     : Tin hôm nay | Tin đang hiện ở tab Chọn tin | Tất cả · tối đa N tin (25 tin = 1 lượt Gemini)
+              → 🤖 Gemini chấm tin. Điểm nhớ 4 ngày, lần sau chỉ chấm tin mới (tích "Chấm lại" để chấm lại).
+   Xem      : bấm 1 tin = lý do + góc viết · nhấp đúp mở bài · bấm cột 📖 / ✍ để xếp · "Ẩn tin trùng".
+   Dùng     : Tích N ☑ tin đáng viết nhất → ✨ Phân tích & viết bài (bảng thiết lập bên phải như tab Chọn tin).
+              "Viết theo góc AI gợi ý" = mỗi tin 1 bài, góc viết của tin được gửi kèm cho Gemini.
+              📌 Đưa góc viết vào Ý riêng = chép góc viết của tin đang xem vào ô Ý riêng để tự sửa.
+   Tab 📰 Chọn tin: cột "Đáng viết" có thêm ✍điểm AI, "Xếp theo đáng viết 🔥" cộng cả điểm AI.
+   ⏰ Tự động: nếu đã chấm, ưu tiên tin ✍ cao, bỏ tin ✍ ≤ 2.
+
+📝 BÀI VIẾT   ☐ ở cột đầu = tích bài. Kéo chuột dọc cột ✓ = tích nhiều bài; kéo ở cột khác = quét chọn.
+              🗑 Xóa (nút vàng trên danh sách, hoặc phím Delete) = xóa bài + file chữ + ảnh trong Bài đã lưu.
+              🌐 Quét ảnh mạng cho bài… (dưới ảnh) = tìm ảnh báo cùng sự kiện / bản tin / Wikimedia / ảnh trong bài gốc
+                 → AI xem từng ảnh, chấm điểm ⭐/10, ẩn ảnh không liên quan (👁 Hiện ảnh bị ẩn để xem lại)
+                 → bấm 1 ảnh → ✔ Dùng ảnh này → ảnh bài vẽ lại, file ảnh trong Bài đã lưu cập nhật theo.
+              Sửa bài, xem ảnh. 📋 Sao chép · 💬 Sao chép & mở Zalo · ▶ Đăng Facebook cá nhân (lần đầu bấm
+              🔑 Đăng nhập Facebook ở ⚙ Cài đặt). Bài + ảnh lưu ở thư mục Ban_tin_tong_hop\<ngày>.
+
+🎬 LÀM VIDEO (khung dưới nút Đăng Facebook, tab 📝 Bài viết – bấm ▾/▸ để mở / thu gọn)
+              Chọn 1 bài bên trái → chỉnh 5 mục → 🎬 Tạo video bài này (video dọc 9:16 cho Reels, 1–3 phút dựng).
+   🎤 Giọng   : giọng Vbee (gõ "ngoc huyen", "nam sai gon"… để tìm) · 🔊 Nghe thử đọc câu đầu bài.
+              ⚙ Vbee / tùy chọn…: App ID + Token Vbee (trống = dùng sẵn của tool), 🎙 Lấy danh sách giọng,
+              "Chỉ dùng Vbee" (bỏ tick = Vbee lỗi thì tạm đọc bằng Microsoft), tự tìm ảnh mạng, ảnh bài làm cảnh mở đầu.
+   🎵 Nhạc nền: Chọn… → 1 bài nhạc / cả thư mục (mỗi video lấy ngẫu nhiên 1 bài) / không nhạc.
+              🔉 % = âm lượng nhạc so với giọng (nên 8–20%). ✨ Hiệu ứng…: phụ đề karaoke, chuyển cảnh,
+              tự giảm nhạc khi có giọng, tốc độ giọng 0.8–1.3x, logo góc video.
+   🖼 Ảnh     : 🌐 Ảnh mạng… → mở cửa sổ ảnh + TỰ QUÉT ảnh mạng ngay (báo cùng sự kiện, bản tin, Wikimedia),
+              AI xem từng ảnh chấm ⭐/10, ảnh hợp bài lên trước; bấm 🌐 Tìm thêm trên mạng = quét theo ý khác của bài.
+              Ảnh mạng đã tìm được nhớ lại, lần sau mở không phải quét lại.
+              🖼 Chọn ảnh… → ảnh bài đã vẽ + ảnh trong bài gốc, 🌐 Tìm thêm trên mạng, ➕ Thêm ảnh của mình.
+              BẤM VÀO ẢNH để chọn (số = thứ tự), ◀ ▶ đổi chỗ, ⭐ = ảnh cảnh mở đầu.
+              Thứ tự: 🤖 AI tự xếp ảnh hợp từng đoạn  |  ✋ đúng thứ tự mình xếp (#1 = cảnh 1…).
+              Không chọn ảnh nào = tool tự lấy ảnh bài gốc (+ ảnh mạng, thẻ số liệu cho cảnh thiếu ảnh).
+   💾 Chế độ lưu (chất lượng):
+              ⚡ Nháp nhanh 540p  – xem thử nội dung, file rất nhẹ, dựng nhanh nhất
+              📱 Chuẩn 720p       – nhẹ, gửi Zalo nhanh
+              ✨ Đẹp 1080p        – đăng Facebook / Reels (mặc định)
+              💎 Cao nhất 1080p   – 30 hình/giây, nét nhất, dựng lâu gấp 2–3 lần
+              Lưu vào: 📂 cạnh file bài trong Bài đã lưu (GIỜPHÚT_số_video.mp4)  |  💾 hỏi chỗ lưu mỗi lần.
+   📖 Nội dung đọc: đọc ĐÚNG bài đang xem (kể cả chỗ vừa sửa; tự bỏ hashtag, emoji, dòng miễn trừ)
+              | ✨ Gemini rút gọn thành kịch bản Reels ~60 giây / ~30 giây (giữ đúng số liệu).
+   Có video rồi: ▶ Xem video · 📂 Thư mục · 💾 Lưu ra… (bản sao) · ▶ Đăng video Facebook (Reels hoặc Tường;
+              theo ô "Đăng thử" bên trên). 🎬 Video các bài đã tích = làm video lần lượt cho mọi bài đã tích ☑.
+   Xóa bài ở tab Bài viết / Bài đã lưu = xóa luôn video của bài đó.
+
+🗂 BÀI ĐÃ LƯU  Ban_tin_tong_hop\<ngày>\GIỜPHÚT_số_nơi-đăng.txt + GIỜPHÚT_số_anh.png (1 lần viết = 1 ảnh dùng chung) + 🎬 GIỜPHÚT_số_video.mp4.
+              Cột "Bài viết": ✓ có = bài còn ở tab Bài viết. Kéo chuột / Ctrl / Shift chọn nhiều → 🗑 Xóa mục đang chọn.
+              Hộp xác nhận ghi rõ: bao nhiêu bài ở tab Bài viết bị xóa theo, ảnh nào đi kèm bị xóa.
+
+⏰ TỰ ĐỘNG    đến giờ tự gộp tin mới thành bản tin (có thể tự đăng Facebook). Để tool mở; hoặc bật
+              "Mở cùng Windows" ở ⚙ Cài đặt.
+
+⚙ CÀI ĐẶT    khóa Gemini, nguồn bản tin, tên trang trên ảnh (mặc định Tung Capital), giọng văn riêng, thư mục lưu.
+
+TIẾN ĐỘ AI    thanh dưới cùng: "🤖 gemini-… đang viết… 23s · khóa 1/2" (chữ đỏ khi quá 60 giây).
+              Chuyên sâu (3 bước): 1 tra cứu Google → 2 viết bằng model MẠNH NHẤT khóa dùng được (Pro nếu có lượt,
+              không thì Flash mới nhất), suy nghĩ kỹ → 3 tự soát số liệu: số không có trong tài liệu thì AI tự sửa.
+              Xong: model đã dùng, số giây, số token. Khung nhật ký mặc định ẨN (dòng mới nhất hiện ngay thanh dưới) – tích ô "Nhật ký"
+              hoặc bấm vào dòng đó để mở khung chi tiết.
+
+LƯU Ý
+  - Gemini miễn phí giới hạn lượt/ngày: gộp 5–10 tin/lần là vừa.
+  - Zalo không cho đăng tự động → bấm 💬 Sao chép & mở Zalo rồi dán.
+  - Facebook cá nhân: ≤ 4 bài/ngày, cách nhau ≥ 2 giờ. AI có thể sai số liệu – đọc lại trước khi đăng.
+  - Tool mở lỗi → hiện hộp báo lỗi + file tom_tat_tin_loi.txt trong thư mục tool: gửi file đó để sửa.
