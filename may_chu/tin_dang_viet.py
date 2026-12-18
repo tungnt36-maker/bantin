@@ -10,7 +10,7 @@ Chỉ gửi Gemini TIN MỚI (đã chấm nhớ 3 ngày trong state/diem_tin.jso
 import html as H, json, os, re, time, datetime as dt
 import requests
 
-LO = 30; MOI_LAN = 90; GIOI_HAN_GIAY = 240; GIU_NGAY = 3; HIEN = 40
+LO = 30; MOI_LAN = 30; GIOI_HAN_GIAY = 240; GIU_NGAY = 3; HIEN = 40
 API = 'https://generativelanguage.googleapis.com/v1beta/models'
 VN = dt.timezone(dt.timedelta(hours=7))
 SCHEMA = {'type': 'OBJECT', 'properties': {'tin': {'type': 'ARRAY', 'items': {'type': 'OBJECT', 'properties': {
