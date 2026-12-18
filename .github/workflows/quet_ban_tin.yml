@@ -1,4 +1,6 @@
-# Tu quet ban tin chung khoan tren may chu GitHub (15 phut/lan gio hanh chinh, 1 gio/lan con lai), dang len GitHub Pages (nhanh gh-pages).
+# Tu quet ban tin chung khoan tren may chu GitHub 15 PHUT/LAN SUOT NGAY, dang len GitHub Pages (nhanh gh-pages).
+# GitHub hay bo / tre luot chay theo lich (thuc te 1,5-4 gio moi chay 1 lan), nen moi luot chay giu may ~5 gio 45 phut
+# va TU QUET LAI moi 15 phut (dung moc :00 :15 :30 :45). Het luot thi luot theo lich ke tiep (dang cho san) noi tiep.
 # Viet de chay lau dai: khong dung "action" ben ngoai nao (chi git + python co san tren may chu),
 # nen khong bi hong khi GitHub ngung ho tro phien ban cu cua cac action.
 # Quet ngay: tab Actions -> "Quet ban tin" -> Run workflow.
@@ -7,9 +9,7 @@ name: Quet ban tin
 on:
   schedule:
     # Gio UTC (gio VN = UTC + 7). GitHub cho toi thieu 5 phut/lan va hay cham 5-15 phut khi dong may.
-    - cron: "*/15 0-9 * * 1-5"   # 7h-16h59 VN, thu 2-6 (gio giao dich + tin trong ngay): 15 phut/lan
-    - cron: "37 * * * *"         # cac gio con lai va cuoi tuan: 1 gio/lan
-    - cron: "2 10,15 * * *"      # them 17h02 va 22h02 VN moi ngay (luc VCBS hay dang ban tin chieu)
+    - cron: "*/15 * * * *"       # 15 phut/lan suot ngay (luot nao toi khi dang co luot chay thi xep hang cho, noi tiep ngay khi luot truoc het)
     # Luot nao cung quet lai: nhan dinh VCBS ban moi nhat (doc chu trong file PDF), hang hoa, chi so, tin.
   workflow_dispatch:
 
@@ -19,18 +19,18 @@ permissions:
 
 concurrency:
   group: quet-ban-tin
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}   # bam tay Run workflow -> dung luot dang chay, quet ngay
 
 jobs:
   quet:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 355
     env:
       TZ: Asia/Ho_Chi_Minh
       GH_TOKEN: ${{ github.token }}
       BT_EVENT: ${{ github.event_name }}          # workflow_dispatch = bam tay "Run workflow" -> quet lai ca nhan dinh VCBS
       VCBS_EMAIL: ${{ secrets.VCBS_EMAIL }}       # khong can nua (PDF VCBS tai tu do), de trong cung duoc
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # khoa Gemini cham tin dang doc / dang viet (nhieu khoa cach nhau dau phay); trong = dung khoa co san cua tool
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # khoa Gemini cham diem tin dang doc / dang viet (nhieu khoa cach nhau dau phay); trong = chi xep lua bang diem tu tinh
     steps:
       - name: Lay code va trang dang co
         run: |
@@ -48,24 +48,33 @@ jobs:
           venv/bin/pip install -q requests pymupdf playwright
           (google-chrome --version) || venv/bin/python -m playwright install --with-deps chromium
 
-      - name: Quet ban tin
-        id: quet
-        working-directory: code
-        run: ../venv/bin/python may_chu/quet_github.py
-
-      - name: Dang len GitHub Pages (nhanh gh-pages, chi giu 1 ban, khong phinh)
-        if: steps.quet.outputs.dang == '1'
+      - name: Quet ban tin 15 phut/lan va dang len GitHub Pages (nhanh gh-pages, chi giu 1 ban, khong phinh)
         run: |
-          set -e
-          rm -rf out && mkdir -p out/_state
-          cp -r code/site/. out/
-          cp -r code/state/. out/_state/
-          cd out
-          git init -q -b gh-pages
-          git config user.name "bantin-bot"; git config user.email "bantin-bot@users.noreply.github.com"
-          git add -A && git commit -q -m "Ban tin $(date '+%H:%M %d/%m/%Y')"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
-          echo "Da dang: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+          HET=$(( $(date +%s) + 5*3600 + 40*60 ))     # chay toi da ~5h40 (GitHub cat o 6 gio)
+          LAN=0
+          while :; do
+            LAN=$((LAN+1)); echo "===== Luot quet $LAN luc $(date '+%H:%M %d/%m/%Y') ====="
+            git -C code pull -q --ff-only 2>/dev/null || true          # lay code moi nhat neu vua sua
+            [ $LAN -gt 1 ] && export BT_EVENT=schedule                 # chi luot dau cua lan bam tay moi quet lai nhan dinh VCBS
+            export GITHUB_OUTPUT="$RUNNER_TEMP/kq_$LAN"; : > "$GITHUB_OUTPUT"
+            (cd code && timeout 20m ../venv/bin/python may_chu/quet_github.py) || echo "!! Luot $LAN loi, luot sau quet lai"
+            if grep -q '^dang=1' "$GITHUB_OUTPUT"; then
+              ( set -e
+                rm -rf out && mkdir -p out/_state
+                cp -r code/site/. out/
+                cp -r code/state/. out/_state/
+                cd out
+                git init -q -b gh-pages
+                git config user.name "bantin-bot"; git config user.email "bantin-bot@users.noreply.github.com"
+                git add -A && git commit -q -m "Ban tin $(date '+%H:%M %d/%m/%Y')"
+                git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+              ) && echo "Da dang: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" || echo "!! Dang loi, luot sau dang lai"
+            fi
+            BAY=$(date +%s); KE=$(( (BAY / 900 + 1) * 900 ))           # moc 15 phut ke tiep (:00 :15 :30 :45)
+            [ $(( KE - BAY )) -lt 120 ] && KE=$(( KE + 900 ))          # quet xong sat moc thi doi moc sau
+            if [ $(( KE + 600 )) -gt $HET ]; then echo "Het gio luot chay, luot theo lich ke tiep se noi tiep"; break; fi
+            echo "Cho toi $(date -d @$KE '+%H:%M')…"; sleep $(( KE - $(date +%s) ))
+          done
 
       - name: Giu lich khong bi tat (kho 60 ngay khong doi se bi GitHub tat lich)
         if: always()
